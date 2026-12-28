@@ -1,0 +1,41 @@
+name: Example
+options:
+  deploymentTarget: { iOS: "17.0" }
+  createIntermediateGroups: true
+packages:
+  PaywallTesting: { path: .. }
+targets:
+  Example:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies: [{ package: PaywallTesting }]
+    info:
+      path: App/Info.plist
+      properties:
+        UILaunchScreen: {}
+        CFBundleDisplayName: Paywalls
+        CFBundleShortVersionString: "1.0"
+        # a server on this Mac, for the simulator
+        NSAppTransportSecurity: { NSAllowsLocalNetworking: true }
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.example.paywalltesting
+      CODE_SIGN_STYLE: Automatic
+  ExampleTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests, { path: Plans.storekit, buildPhase: resources }]
+    dependencies: [{ target: Example }, { package: PaywallTesting }]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.example.paywalltesting.tests
+      GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Example:
+    build: { targets: { Example: all, ExampleTests: [test] } }
+    run:
+      config: Debug
+      storeKitConfiguration: Plans.storekit
+      environmentVariables:
+        - { variable: PAYWALL_KEY, value: "", isEnabled: true }
+        - { variable: PAYWALL_HOST, value: "http://localhost:8787", isEnabled: true }
+    test: { config: Debug, targets: [ExampleTests] }

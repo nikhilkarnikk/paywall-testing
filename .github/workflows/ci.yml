@@ -1,0 +1,17 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: swift test
+      - run: xcodebuild build -scheme PaywallTesting -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO
